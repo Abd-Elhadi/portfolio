@@ -39,7 +39,7 @@ export const profile = {
    * remove it everywhere without touching components.
    */
   workAuthorization: {
-    show: true,
+    show: false,
     lines: [
       "Authorized to work in the United States",
       "No employer sponsorship required under current work authorization",
