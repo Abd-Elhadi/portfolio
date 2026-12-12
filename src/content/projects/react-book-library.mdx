@@ -1,0 +1,24 @@
+## The problem
+
+A book library is a small, familiar domain, which makes it a good place to focus on structure: how components are organized, how state flows and how that state architecture changes as the app grows.
+
+## Architecture
+
+<Architecture />
+
+## Why the state management changed
+
+The first version used React's **Context API**. Context works well for values that change rarely, but every consumer of a context re-renders when its value changes, and a single large context tends to grow into a catch-all store.
+
+**Jotai** replaces that with small, independent atoms. Components subscribe only to the atoms they read, and related pieces of state can be composed instead of bundled into one provider.
+
+## What it does
+
+- Create, read, update and delete books.
+- Client-side routing between views.
+- Components organized by feature.
+
+<Pending>
+  Add: what specifically prompted the migration, before-and-after notes from the code, screenshots,
+  lessons learned and the repository link once public.
+</Pending>

@@ -1,0 +1,54 @@
+## The problem
+
+Practicing for interviews alone is hard to do well. You can read questions, but you rarely get follow-up questions, honest feedback on how you answered, or a record you can review later. We wanted a system that runs a practice interview, asks follow-ups and returns feedback you can act on.
+
+## What it needed to do
+
+- Run an interview session with questions and follow-ups.
+- Remember what was said earlier in the session.
+- Produce feedback that is consistent in shape, not free-form text that changes every run.
+- Generate a PDF report the candidate can keep.
+- Handle personal information carefully and resist attempts to override its instructions.
+
+## Architecture
+
+<Architecture />
+
+## Technology choices
+
+**CrewAI** gave us a way to define agents with narrow roles and coordinate them through tasks, instead of writing one large prompt that tries to do everything.
+
+**FastMCP** exposes the tools agents can call through the Model Context Protocol. Putting tools behind a protocol boundary makes each one testable on its own and keeps agent code from reaching directly into application internals.
+
+**Pydantic** models define the shape of every output we depend on. If an agent returns something malformed, validation fails instead of passing bad data to the report.
+
+**SQLite** is enough for session memory in a project of this size. It is a single file, needs no separate service and is easy to inspect while debugging.
+
+## Implementation highlights
+
+- Eight tools served from a FastMCP server.
+- Structured outputs validated with Pydantic before they reach the feedback step.
+- SQLite-backed memory so the session can refer to earlier answers.
+- PII redaction on input before it reaches agents.
+- Prompt-injection safeguards on user-supplied text.
+- Automated PDF report generation at the end of a session.
+
+<Pending>
+  Add: the names and roles of the agents, the eight MCP tools and what each does, and which parts of
+  the system Omar built as M1 on the team. Source: the repository README and code.
+</Pending>
+
+## Trade-offs
+
+**Agents versus a single prompt.** Splitting work across agents makes each prompt smaller and each output easier to check. The cost is more moving parts: more calls, more latency and more places where context can be lost between steps. Agents earn their place when the roles are genuinely different; they add overhead when they are not.
+
+**Structured outputs.** Typed outputs make downstream code simpler and failures visible. They also constrain the model, so the schema has to be designed with care: too strict and valid answers get rejected, too loose and validation stops protecting anything.
+
+**Guardrails.** Redaction and injection checks add processing to every input. They are not a guarantee; they reduce risk and make the system's assumptions explicit.
+
+**Persistent memory.** Memory makes the conversation coherent, but it also means stored data needs the same care as any other user data, which is one reason redaction happens before anything is stored or sent to a model.
+
+<Pending>
+  Add: engineering challenges the team hit, what was tried and what worked. Add lessons learned and
+  the improvements Omar would make next. Do not add evaluation numbers unless they were measured.
+</Pending>

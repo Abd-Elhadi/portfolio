@@ -1,0 +1,44 @@
+## The problem
+
+Keeping track of spending usually means typing in receipts by hand and checking budgets after the money is gone. SpensePal records expenses, tracks budgets, reads receipts automatically and sends notifications.
+
+## What it needed to do
+
+- User registration, login and authenticated sessions.
+- Account, expense and budget management.
+- Receipt upload with automatic text extraction.
+- Email notifications.
+
+## Architecture
+
+<Architecture />
+
+Every request enters through the API gateway, which resolves services through a discovery registry rather than fixed addresses. Each service owns its data in its own PostgreSQL database. When one service needs another's data, it asks through an API call (Feign) instead of reading the other service's tables.
+
+## Technology choices
+
+**Spring Boot and Spring Security** for the services and authentication, with **JWT** so services can verify requests without shared session state.
+
+**Database per service.** Each service owns its schema, which keeps services independently deployable and makes data ownership explicit.
+
+**Feign** for declarative service-to-service HTTP clients.
+
+**MapStruct** for compile-time mapping between entities and DTOs, so API shapes are not tied to database shapes.
+
+**AWS S3, Textract and SES** for receipt storage, text extraction and email, instead of building those capabilities from scratch.
+
+**Docker and Terraform** for reproducible environments and infrastructure.
+
+## Engineering challenges and trade-offs
+
+**Data ownership.** A database per service removes hidden coupling through shared tables, but questions that span services (for example, comparing expenses against a budget) now require network calls or duplicated data.
+
+**Communication boundaries.** Synchronous Feign calls are simple to reason about, but they couple the availability of one service to another. A failure in one call path can cascade if timeouts and fallbacks are not designed in.
+
+**Distributed-system complexity.** Several services means several deployments, logs and failure points. For an application of this size, a well-structured monolith would be simpler to operate; that comparison is part of what makes the project worth studying.
+
+<Pending>
+  Add: the full list of services (memory notes say nine), screenshots, implementation highlights
+  from the code, lessons learned, next improvements (for example, asynchronous events between
+  services), and the repository link once public.
+</Pending>

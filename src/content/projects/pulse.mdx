@@ -1,0 +1,49 @@
+## The problem
+
+Studying with other people online usually means juggling a video call, a chat app and a folder of shared files. Pulse puts study rooms, live conversation and study material in one place, and adds a way to turn uploaded documents into quizzes.
+
+## What it needed to do
+
+- Real-time study rooms with chat and presence.
+- Authentication with refresh-token rotation, and two levels of role-based access control.
+- Document uploads.
+- Quiz generation from uploaded documents, without making the user wait on a slow request.
+- Audit logging for important actions.
+
+## Architecture
+
+<Architecture />
+
+The design separates two kinds of work. **Real-time interaction** (chat, presence) has to feel instant and runs over a WebSocket connection. **Document processing** (text extraction, quiz generation) is slow and can fail, so it runs in the background: the upload is stored in S3, a job goes onto an SQS queue, and a Lambda function does the work and writes the quiz to MongoDB.
+
+Keeping these paths apart means a slow model call never makes the chat lag, and a failed job can be retried without the user resubmitting anything.
+
+## Technology choices
+
+**Angular with standalone components and Signals.** Standalone components remove NgModule boilerplate, and Signals give fine-grained reactivity without a zone-based change detection cycle.
+
+**Raw WebSockets.** The real-time layer is implemented directly on WebSockets rather than through a higher-level library, which keeps connection lifecycle, presence and message fan-out explicit in the code.
+
+**SQS and Lambda.** A queue between upload and processing absorbs bursts and decouples the API from the processing time of the model.
+
+**Gemini** generates quiz questions from the extracted text.
+
+## Engineering challenges
+
+Getting the pipeline to work end to end took more infrastructure debugging than code:
+
+- **Lambda permissions.** The function's IAM role was missing permissions it needed.
+- **S3 bucket policy.** The bucket policy blocked access that the pipeline depended on.
+- **MongoDB connection string.** The SRV connection format was wrong for the environment the function ran in.
+- **Database name.** The function was configured with the wrong database name.
+
+## Trade-offs
+
+**Asynchronous processing** improves responsiveness but makes the system harder to observe: the user needs feedback that a quiz is being generated, and failures need to surface somewhere other than an HTTP response.
+
+**Serverless processing** removes server management for bursty work, at the cost of cold starts, IAM configuration and a separate deployment path.
+
+<Pending>
+  Add: screenshots of a study room and the quiz flow, the testing approach and coverage actually
+  reached, lessons learned and next improvements. Add the repository link once it is public.
+</Pending>

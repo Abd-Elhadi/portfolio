@@ -1,0 +1,20 @@
+## The problem
+
+Organizations need a reliable record of employee expenses and how they relate to the people and categories around them. This project is a backend for that record, and its center of gravity is the data model.
+
+## Architecture
+
+<Architecture />
+
+## Technology choices
+
+**Spring Boot** for the REST API, **MySQL** for relational persistence and **JWT** for stateless authentication on protected endpoints.
+
+## Design focus: relationships
+
+The interesting work in this project is relational modeling. Several entities relate to each other many-to-many. That raises the design questions this project works through: how join tables are shaped, which side owns each relationship and how API responses avoid loading or serializing entire object graphs.
+
+<Pending>
+  Add: the entity model (which entities, which relationships), the endpoints, how authorization
+  works, challenges, lessons learned and next improvements. Add the repository link once public.
+</Pending>
