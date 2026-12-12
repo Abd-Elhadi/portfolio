@@ -22,6 +22,7 @@ export function buildVCard(p = profile, url = siteUrl): string {
     `TITLE:${escape(p.role)}`,
     `ADR;TYPE=WORK:;;;;${escape(p.location.display.split(",")[0] ?? "")};${p.location.region};;${p.location.country}`,
     `URL:${url}`,
+    `TEL;TYPE=CELL:${profile.contact.phone}`,
   ];
   if (p.contact.email) lines.push(`EMAIL;TYPE=INTERNET:${p.contact.email}`);
   if (p.contact.phone) lines.push(`TEL;TYPE=CELL:${p.contact.phone}`);

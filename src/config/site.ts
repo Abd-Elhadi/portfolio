@@ -1,6 +1,6 @@
 import { profile } from "./profile";
 
-const fallbackUrl = "http://localhost:3000";
+const fallbackUrl = "https://omarabdelhadi.dev";
 
 /** Canonical origin. Set NEXT_PUBLIC_SITE_URL in production (no trailing slash). */
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? fallbackUrl).replace(/\/$/, "");

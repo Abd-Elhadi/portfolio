@@ -50,7 +50,7 @@ export const profile = {
     /** TODO(content): add a public email address. Hidden while empty. */
     email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
     /** Never publish a private phone number without approval. */
-    phone: "",
+    phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "",
   },
 
   social: {
